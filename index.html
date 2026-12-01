@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#090b12">
+<meta name="description" content="NEXORA — your personal student productivity hub.">
+<script src="https://cdn.jsdelivr.net/npm/sql.js@1.10.3/dist/sql-wasm.js"></script>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<title>NEXORA — Student Hub</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap');
+:root{--bg:#090b12;--panel:#111522;--panel2:#171d2d;--line:#252d42;--text:#f4f6ff;--muted:#929bb2;--purple:#9b8cff;--cyan:#58d8e8;--green:#68e0ae;--red:#ff7189;--yellow:#ffd477}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 15% -10%,#24204b 0,transparent 42%),var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;min-height:100vh}button,input,textarea,select{font:inherit}button{cursor:pointer}.app{max-width:1250px;margin:auto;padding:22px}.top{display:flex;align-items:center;justify-content:space-between;gap:15px;margin-bottom:25px}.brand{display:flex;align-items:center;gap:12px}.brandmark{width:42px;height:42px;border-radius:14px;background:linear-gradient(135deg,var(--purple),var(--cyan));display:grid;place-items:center;color:#090b12;font:700 22px 'Space Grotesk';box-shadow:0 8px 30px #8877ff44}.brand h1{font:700 22px 'Space Grotesk';letter-spacing:2px;margin:0}.brand small{display:block;color:var(--muted);font-size:10px;letter-spacing:2px;margin-top:2px}.topright{display:flex;align-items:center;gap:10px}.date{color:var(--muted);font-size:13px}.avatar{width:36px;height:36px;border-radius:50%;background:#272444;color:#c8c0ff;display:grid;place-items:center;font-weight:700}
+.layout{display:grid;grid-template-columns:220px minmax(0,1fr);gap:22px}.sidebar{background:#101421cc;border:1px solid var(--line);border-radius:20px;padding:14px;height:max-content;position:sticky;top:15px}.navlabel{font-size:10px;color:#68728b;letter-spacing:1.8px;padding:12px 12px 7px}.nav{width:100%;border:0;background:transparent;color:var(--muted);text-align:left;padding:12px;border-radius:12px;display:flex;gap:12px;align-items:center;margin:2px 0;font-weight:600}.nav .ico{width:20px;text-align:center;font-size:17px}.nav.active,.nav:hover{background:#24233e;color:#fff}.nav.active{box-shadow:inset 3px 0 var(--purple)}.sidefoot{margin:25px 8px 8px;padding-top:15px;border-top:1px solid var(--line);font-size:11px;color:var(--muted);line-height:1.6}
+main{min-width:0}.welcome{display:flex;justify-content:space-between;align-items:end;gap:15px;margin:6px 0 22px}.welcome h2{font:600 clamp(25px,4vw,34px) 'Space Grotesk';margin:0 0 6px}.welcome p{margin:0;color:var(--muted);font-size:14px}.primary{border:0;border-radius:12px;padding:11px 16px;background:linear-gradient(120deg,var(--purple),#7467ed);color:white;font-weight:700;box-shadow:0 8px 24px #7969e533}.primary:hover{filter:brightness(1.1)}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:13px;margin-bottom:18px}.stat,.panel{background:linear-gradient(145deg,#151b2b,#101522);border:1px solid var(--line);border-radius:18px}.stat{padding:17px}.stathead{display:flex;justify-content:space-between;color:var(--muted);font-size:12px}.statnum{font:700 27px 'Space Grotesk';margin:10px 0 3px}.statnote{font-size:11px;color:var(--green)}.staticon{font-size:18px}.dashgrid{display:grid;grid-template-columns:1.35fr 1fr;gap:15px}.panel{padding:18px;margin-bottom:15px}.panelhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:15px}.panel h3{font:600 16px 'Space Grotesk';margin:0}.subtle{font-size:12px;color:var(--muted)}.taskrow{display:flex;align-items:center;gap:11px;padding:12px 0;border-bottom:1px solid #222a3d}.taskrow:last-child{border-bottom:0}.taskcheck{appearance:none;width:18px;height:18px;border:1.5px solid #66708a;border-radius:6px;flex:none;cursor:pointer}.taskcheck:checked{background:var(--green);border-color:var(--green)}.taskcheck:checked:after{content:'✓';display:block;color:#09110f;font-size:13px;text-align:center;font-weight:800}.tasktitle{font-size:13px;font-weight:600;flex:1;min-width:0}.done .tasktitle{text-decoration:line-through;color:#737e94}.pill{font-size:10px;padding:4px 8px;border-radius:20px;background:#292442;color:#c4baff;white-space:nowrap}.pill.high{background:#432333;color:#ff9bb0}.pill.medium{background:#3b3423;color:#ffd477}.pill.low{background:#1e3a35;color:#7fe5bf}.empty{padding:25px 10px;text-align:center;color:var(--muted);font-size:13px}.progressbar{height:8px;background:#252c40;border-radius:10px;overflow:hidden;margin:12px 0}.progressbar span{display:block;height:100%;background:linear-gradient(90deg,var(--purple),var(--cyan));border-radius:10px}.goal{padding:12px 0;border-bottom:1px solid #222a3d}.goal:last-child{border:0}.goalmeta{display:flex;justify-content:space-between;font-size:12px}.goalmeta strong{font-weight:600}.quickgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.quick{border:1px solid var(--line);background:#171d2d;color:var(--text);border-radius:13px;padding:14px;text-align:left}.quick b{display:block;margin:8px 0 3px;font-size:12px}.quick small{color:var(--muted);font-size:10px}.quick span{font-size:20px}.view{display:none}.view.active{display:block}.toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:5px 0 17px}.toolbar h2{font:600 25px 'Space Grotesk';margin:0}.field{background:#0d1220;border:1px solid var(--line);border-radius:10px;color:var(--text);padding:11px 12px;width:100%;outline:none}.field:focus{border-color:var(--purple)}.tasklist,.notesgrid{display:grid;gap:10px}.taskitem{background:#131a29;border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;align-items:center;gap:12px}.taskitem .tasktitle{font-size:14px}.taskdetails{font-size:11px;color:var(--muted);margin-top:4px}.actions{display:flex;gap:6px}.smallbtn{border:1px solid var(--line);background:#1b2233;color:var(--muted);border-radius:8px;padding:7px 9px;font-size:11px}.notesgrid{grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}.note{min-height:145px;background:#151b2b;border:1px solid var(--line);border-radius:15px;padding:15px;cursor:pointer}.note h4{margin:0 0 9px;font:600 15px 'Space Grotesk'}.note p{margin:0;color:var(--muted);font-size:12px;line-height:1.5;white-space:pre-wrap}.note time{display:block;margin-top:14px;color:#6f7991;font-size:10px}.plannergrid{display:grid;grid-template-columns:repeat(7,1fr);gap:7px}.day{background:#151b2b;border:1px solid var(--line);border-radius:12px;min-height:105px;padding:9px}.day strong{font-size:11px;color:var(--muted)}.day.today{border-color:var(--purple);background:#201e3b}.day .event{font-size:10px;background:#292442;color:#d0c9ff;border-radius:6px;padding:5px;margin-top:7px;overflow-wrap:anywhere}.focusbox{text-align:center;padding:35px 10px}.focus-time{font:700 clamp(55px,12vw,90px) 'Space Grotesk';letter-spacing:2px;margin:15px}.focus-label{color:var(--muted)}.focus-controls{display:flex;justify-content:center;gap:10px;margin:20px}.goalform{display:flex;gap:8px}.goalform input{flex:1}.modalback{position:fixed;inset:0;background:#03050bd9;display:none;place-items:center;padding:15px;z-index:30}.modalback.show{display:grid}.modal{width:min(480px,100%);background:#151b2b;border:1px solid var(--line);border-radius:20px;padding:20px;box-shadow:0 25px 80px #0009}.modal h3{font:600 20px 'Space Grotesk';margin:0 0 16px}.formrow{margin:11px 0}.formrow label{display:block;color:var(--muted);font-size:11px;margin-bottom:6px}.formactions{display:flex;justify-content:flex-end;gap:8px;margin-top:17px}.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#25233e;border:1px solid #49416f;border-radius:12px;padding:11px 16px;font-size:12px;display:none;z-index:40}.toast.show{display:block}
+@media(max-width:850px){.layout{grid-template-columns:1fr}.sidebar{position:static;display:flex;overflow:auto;gap:4px;padding:8px}.navlabel,.sidefoot{display:none}.nav{width:auto;white-space:nowrap;padding:10px}.nav .ico{display:none}.stats{grid-template-columns:repeat(2,1fr)}.dashgrid{grid-template-columns:1fr}.plannergrid{grid-template-columns:repeat(4,1fr)}}
+@media(max-width:520px){.app{padding:13px}.date{display:none}.welcome{align-items:start;flex-direction:column}.stats{gap:8px}.stat{padding:13px}.statnum{font-size:23px}.quickgrid{grid-template-columns:repeat(3,1fr)}.quick{padding:10px}.plannergrid{grid-template-columns:repeat(2,1fr)}.toolbar{align-items:flex-start;flex-direction:column}.toolbar .primary{width:100%}.taskitem{padding:11px}.actions .smallbtn{padding:6px}}
+
+.ai-layout{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(250px,.8fr);gap:14px}
+.ai-hero{background:radial-gradient(ellipse at 90% 0%,#383064 0,transparent 55%),linear-gradient(145deg,#191d32,#111522);border:1px solid #393454;border-radius:18px;padding:22px;margin-bottom:15px}
+.ai-hero h2{font:600 clamp(24px,4vw,32px) 'Space Grotesk';margin:0 0 7px}
+.ai-hero p{color:var(--muted);font-size:13px;margin:0;line-height:1.6}
+.ai-connect{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-top:17px}
+.ai-status{font-size:11px;color:var(--muted);margin-top:8px}
+.ai-status.good{color:var(--green)}.ai-status.bad{color:var(--red)}
+.ai-query{min-height:105px;resize:vertical}
+.ai-answer{white-space:pre-wrap;line-height:1.7;color:#e8eaff;font-size:13px}
+.ai-result{padding:12px 0;border-bottom:1px solid #252d42}
+.ai-result:last-child{border:0}
+.ai-result b{font-size:12px}.ai-result p{font-size:11px;color:var(--muted);line-height:1.5;margin:5px 0 0}
+.ai-tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+.ai-tag{font-size:10px;padding:5px 8px;border-radius:20px;background:#292442;color:#c8c0ff}
+.ai-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.ai-empty{padding:22px;text-align:center;color:var(--muted);font-size:12px}
+@media(max-width:850px){.ai-layout{grid-template-columns:1fr}}
+@media(max-width:520px){.ai-connect{grid-template-columns:1fr}.ai-connect button{width:100%}}
+
+</style>
+</head>
+<body>
+<div class="app">
+<header class="top"><div class="brand"><div class="brandmark">N</div><div><h1>NEXORA</h1><small>YOUR PERSONAL STUDENT HUB</small></div></div><div class="topright"><span class="date" id="todayDate"></span><div class="avatar">N</div></div></header>
+<div class="layout">
+<aside class="sidebar">
+<div class="navlabel">WORKSPACE</div>
+<button class="nav active" data-view="dashboard"><span class="ico">⌂</span>Overview</button>
+<button class="nav" data-view="tasks"><span class="ico">✓</span>My Tasks</button>
+<button class="nav" data-view="planner"><span class="ico">▦</span>Planner</button>
+<button class="nav" data-view="notes"><span class="ico">▤</span>Notes</button>
+<button class="nav" data-view="goals"><span class="ico">◎</span>Goals</button>
+<div class="navlabel">PERSONAL</div>
+<button class="nav" data-view="focus"><span class="ico">◷</span>Focus Room</button>
+<div class="navlabel">INTELLIGENCE</div>
+<button class="nav" data-view="ai-search"><span class="ico">✧</span>AI Search</button>
+<div class="sidefoot">NEXORA STUDENT HUB<br>Small steps. Big progress.</div>
+</aside>
+<main>
+<section class="view active" id="dashboard">
+<div class="welcome"><div><h2 id="greeting">Welcome back.</h2><p>Your next level starts with what you do today.</p></div><button class="primary" onclick="openTask()">＋ New task</button></div>
+<div class="stats">
+<div class="stat"><div class="stathead">Tasks completed <span class="staticon">✓</span></div><div class="statnum" id="completedStat">0</div><div class="statnote">Keep your momentum</div></div>
+<div class="stat"><div class="stathead">Tasks remaining <span class="staticon">◷</span></div><div class="statnum" id="remainingStat">0</div><div class="statnote">One at a time</div></div>
+<div class="stat"><div class="stathead">Active goals <span class="staticon">◎</span></div><div class="statnum" id="goalsStat">0</div><div class="statnote">Stay focused</div></div>
+<div class="stat"><div class="stathead">Study notes <span class="staticon">▤</span></div><div class="statnum" id="notesStat">0</div><div class="statnote">Your knowledge base</div></div>
+</div>
+<div class="dashgrid">
+<div>
+<div class="panel"><div class="panelhead"><h3>Today's priorities</h3><button class="smallbtn" onclick="go('tasks')">View all →</button></div><div id="todayTasks"></div></div>
+<div class="panel"><div class="panelhead"><h3>Quick launch</h3><span class="subtle">Jump right in</span></div><div class="quickgrid">
+<button class="quick" onclick="openTask()"><span>✚</span><b>Add a task</b><small>Plan your next move</small></button>
+<button class="quick" onclick="openNote()"><span>✎</span><b>Write a note</b><small>Capture an idea</small></button>
+<button class="quick" onclick="go('focus')"><span>◷</span><b>Focus session</b><small>Get in the zone</small></button>
+</div></div>
+</div>
+<div>
+<div class="panel"><div class="panelhead"><h3>Goal progress</h3><button class="smallbtn" onclick="go('goals')">Manage</button></div><div id="goalPreview"></div></div>
+<div class="panel"><div class="panelhead"><h3>NEXORA tip</h3><span>✦</span></div><p id="dailyTip" style="color:var(--muted);font-size:13px;line-height:1.7;margin:0">Start with the smallest task. Finishing it builds momentum for the next one.</p></div>
+</div></div>
+</section>
+<section class="view" id="tasks"><div class="toolbar"><h2>My Tasks</h2><button class="primary" onclick="openTask()">＋ Add task</button></div><div class="panel"><div style="display:flex;gap:9px;flex-wrap:wrap"><input id="taskSearch" class="field" style="max-width:260px" placeholder="Search tasks..." oninput="renderTasks()"><select id="taskFilter" class="field" style="max-width:160px" onchange="renderTasks()"><option value="all">All tasks</option><option value="open">Incomplete</option><option value="done">Completed</option></select></div></div><div class="tasklist" id="allTasks"></div></section>
+<section class="view" id="planner"><div class="toolbar"><h2>Weekly Planner</h2><button class="primary" onclick="openTask()">＋ Schedule task</button></div><div class="panel"><div class="panelhead"><h3 id="weekLabel">This week</h3><span class="subtle">Your week at a glance</span></div><div class="plannergrid" id="weekGrid"></div></div></section>
+<section class="view" id="notes"><div class="toolbar"><h2>My Notes</h2><button class="primary" onclick="openNote()">＋ New note</button></div><div class="notesgrid" id="notesGrid"></div></section>
+<section class="view" id="goals"><div class="toolbar"><h2>Personal Goals</h2><button class="primary" onclick="openGoal()">＋ Add goal</button></div><div class="tasklist" id="allGoals"></div></section>
+<section class="view" id="focus"><div class="toolbar"><h2>Focus Room</h2><span class="subtle">A little focus goes a long way</span></div><div class="panel focusbox"><div class="focus-label" id="focusLabel">FOCUS SESSION · 25 MINUTES</div><div class="focus-time" id="focusTime">25:00</div><div class="progressbar" style="max-width:360px;margin:0 auto"><span id="focusProgress" style="width:0%"></span></div><div class="focus-controls"><button class="primary" id="focusStart" onclick="toggleFocus()">Start focus</button><button class="smallbtn" onclick="resetFocus()">Reset</button></div><div style="display:flex;justify-content:center;gap:8px;flex-wrap:wrap"><button class="smallbtn" onclick="setFocus(25)">25 min</button><button class="smallbtn" onclick="setFocus(45)">45 min</button><button class="smallbtn" onclick="setFocus(60)">60 min</button></div><p class="subtle" style="margin-top:22px">Put distractions aside. Work on one thing until the session ends.</p></div></section>
+
+<section class="view" id="ai-search">
+  <div class="ai-hero">
+    <div class="ai-tags"><span class="ai-tag">RAG RETRIEVAL</span><span class="ai-tag">SQL DATA SEARCH</span><span class="ai-tag">YOUR AI SERVER</span></div>
+    <h2>Ask your NEXORA workspace.</h2>
+    <p>Search your notes, tasks and goals with one question. NEXORA retrieves relevant information (RAG), queries your structured workspace data (SQL), then sends the context to the AI endpoint you provide.</p>
+    <div class="ai-connect">
+      <input id="aiUrl" class="field" type="url" placeholder="Paste your AI server link, e.g. https://your-tunnel.trycloudflare.com">
+      <button class="primary" id="aiConnect" type="button">Connect</button>
+    </div>
+    <div class="ai-status" id="aiStatus">AI endpoint not connected · Add your server link above</div>
+  </div>
+  <div class="ai-layout">
+    <div>
+      <div class="panel">
+        <div class="panelhead"><h3>Workspace AI Search</h3><span class="subtle">Ask in natural language</span></div>
+        <textarea id="aiQuestion" class="field ai-query" placeholder="Try: What tasks do I still need to complete? Or: Find my notes about Biology and summarise them."></textarea>
+        <div class="ai-actions">
+          <button class="primary" id="aiAsk" type="button">✧ Search with AI</button>
+          <button class="smallbtn" id="aiClear" type="button">Clear</button>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="panelhead"><h3>AI Response</h3><span class="subtle" id="aiTiming">Waiting for a question</span></div>
+        <div id="aiAnswer" class="ai-answer">Your answer will appear here after you connect your AI endpoint and ask a question.</div>
+      </div>
+    </div>
+    <div>
+      <div class="panel">
+        <div class="panelhead"><h3>Retrieved context</h3><span class="subtle">RAG results</span></div>
+        <div id="ragResults" class="ai-empty">Relevant notes, tasks and goals will be shown here.</div>
+      </div>
+      <div class="panel">
+        <div class="panelhead"><h3>SQL query</h3><span class="subtle">Read-only</span></div>
+        <pre id="sqlResult" style="white-space:pre-wrap;overflow-wrap:anywhere;color:#c9c4ff;font:11px/1.6 Consolas,monospace;margin:0">No query yet.</pre>
+        <p class="subtle" style="line-height:1.6;margin:12px 0 0">SQL searches your saved tasks, notes and goals. RAG retrieves relevant text to give your connected AI useful context.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main></div></div>
+<div class="modalback" id="modalBack" onclick="if(event.target===this)closeModal()"><div class="modal" id="modal"></div></div><div class="toast" id="toast"></div>
+<script>
+const $=id=>document.getElementById(id), KEY='nexora_data_v1';
+let data={tasks:[],notes:[],goals:[]};
+try{data={...data,...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch(e){}
+function save(){localStorage.setItem(KEY,JSON.stringify(data));renderAll()}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
+function esc(s=''){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function toast(t){$('toast').textContent=t;$('toast').classList.add('show');setTimeout(()=>$('toast').classList.remove('show'),2200)}
+function go(v){document.querySelectorAll('.view').forEach(x=>x.classList.toggle('active',x.id===v));document.querySelectorAll('.nav').forEach(x=>x.classList.toggle('active',x.dataset.view===v));history.replaceState({view:v},'',`#${v}`);if(v==='planner')renderPlanner()}
+document.querySelectorAll('.nav').forEach(b=>b.onclick=()=>go(b.dataset.view));
+function openModal(content){$('modal').innerHTML=content;$('modalBack').classList.add('show')}
+function closeModal(){$('modalBack').classList.remove('show')}
+function openTask(id=''){let t=data.tasks.find(x=>x.id===id)||{};openModal(`<h3>${id?'Edit task':'Create a task'}</h3><form id="taskForm"><div class="formrow"><label>Task title</label><input class="field" name="title" required maxlength="100" value="${esc(t.title||'')}" placeholder="e.g. Revise Biology chapter 4"></div><div class="formrow"><label>Due date</label><input class="field" type="date" name="date" value="${t.date||new Date().toISOString().slice(0,10)}"></div><div class="formrow"><label>Priority</label><select class="field" name="priority"><option ${t.priority==='low'?'selected':''}>low</option><option ${!t.priority||t.priority==='medium'?'selected':''}>medium</option><option ${t.priority==='high'?'selected':''}>high</option></select></div><div class="formactions"><button type="button" class="smallbtn" onclick="closeModal()">Cancel</button><button class="primary">Save task</button></div></form>`);$('taskForm').onsubmit=e=>{e.preventDefault();let f=new FormData(e.target),obj={id:id||uid(),title:f.get('title').trim(),date:f.get('date'),priority:f.get('priority'),done:t.done||false};if(id)data.tasks=data.tasks.map(x=>x.id===id?obj:x);else data.tasks.push(obj);closeModal();save();toast('Task saved')}}
+function openNote(id=''){let n=data.notes.find(x=>x.id===id)||{};openModal(`<h3>${id?'Edit note':'New note'}</h3><form id="noteForm"><div class="formrow"><label>Title</label><input class="field" name="title" required maxlength="80" value="${esc(n.title||'')}" placeholder="Note title"></div><div class="formrow"><label>Content</label><textarea class="field" name="body" rows="7" placeholder="Write your ideas...">${esc(n.body||'')}</textarea></div><div class="formactions"><button type="button" class="smallbtn" onclick="closeModal()">Cancel</button><button class="primary">Save note</button></div></form>`);$('noteForm').onsubmit=e=>{e.preventDefault();let f=new FormData(e.target),obj={id:id||uid(),title:f.get('title').trim(),body:f.get('body'),updated:new Date().toLocaleDateString()};if(id)data.notes=data.notes.map(x=>x.id===id?obj:x);else data.notes.unshift(obj);closeModal();save();toast('Note saved')}}
+function openGoal(){openModal(`<h3>Create a goal</h3><form id="goalForm"><div class="formrow"><label>Goal</label><input class="field" name="title" required maxlength="90" placeholder="e.g. Read 3 books"></div><div class="formrow"><label>Target (number)</label><input class="field" name="target" type="number" min="1" value="10" required></div><div class="formactions"><button type="button" class="smallbtn" onclick="closeModal()">Cancel</button><button class="primary">Create goal</button></div></form>`);$('goalForm').onsubmit=e=>{e.preventDefault();let f=new FormData(e.target);data.goals.push({id:uid(),title:f.get('title').trim(),target:+f.get('target'),current:0});closeModal();save();toast('Goal created')}}
+function changeGoal(id,delta){let g=data.goals.find(x=>x.id===id);if(g)g.current=Math.max(0,Math.min(g.target,g.current+delta));save()}
+function deleteItem(type,id){if(!confirm('Delete this item?'))return;data[type]=data[type].filter(x=>x.id!==id);save()}
+function toggleTask(id){let t=data.tasks.find(x=>x.id===id);if(t)t.done=!t.done;save()}
+function taskHTML(t,compact=false){return `<div class="${compact?'taskrow':'taskitem'} ${t.done?'done':''}"><input class="taskcheck" type="checkbox" ${t.done?'checked':''} onchange="toggleTask('${t.id}')"><div style="flex:1;min-width:0"><div class="tasktitle">${esc(t.title)}</div><div class="taskdetails">${t.date||'No due date'} · ${t.done?'Completed':'Due'} ${t.date===new Date().toISOString().slice(0,10)?'today':''}</div></div><span class="pill ${t.priority}">${t.priority}</span>${compact?'':`<div class="actions"><button class="smallbtn" onclick="openTask('${t.id}')">Edit</button><button class="smallbtn" onclick="deleteItem('tasks','${t.id}')">×</button></div>`}</div>`}
+function renderTasks(){let q=($('taskSearch')?.value||'').toLowerCase(),f=$('taskFilter')?.value||'all';let list=data.tasks.filter(t=>t.title.toLowerCase().includes(q)&&(f==='all'||(f==='done'?t.done:!t.done))).sort((a,b)=>(a.date||'').localeCompare(b.date||''));$('allTasks').innerHTML=list.length?list.map(t=>taskHTML(t)).join(''):'<div class="panel empty">No tasks here yet. Add one and get moving.</div>'}
+function renderPlanner(){let now=new Date(),monday=new Date(now);monday.setDate(now.getDate()-(now.getDay()+6)%7);$('weekLabel').textContent=monday.toLocaleDateString(undefined,{month:'short',day:'numeric'})+' — this week';let names=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];$('weekGrid').innerHTML=names.map((n,i)=>{let d=new Date(monday);d.setDate(monday.getDate()+i);let key=d.toISOString().slice(0,10),list=data.tasks.filter(t=>t.date===key);return `<div class="day ${key===now.toISOString().slice(0,10)?'today':''}"><strong>${n} ${d.getDate()}</strong>${list.map(t=>`<div class="event">${esc(t.title)}</div>`).join('')}</div>`}).join('')}
+function renderGoals(){ $('allGoals').innerHTML=data.goals.length?data.goals.map(g=>`<div class="panel"><div class="goalmeta"><strong>${esc(g.title)}</strong><span>${g.current}/${g.target}</span></div><div class="progressbar"><span style="width:${Math.min(100,g.current/g.target*100)}%"></span></div><div style="display:flex;gap:7px"><button class="smallbtn" onclick="changeGoal('${g.id}',-1)">−</button><button class="smallbtn" onclick="changeGoal('${g.id}',1)">＋ Progress</button><button class="smallbtn" onclick="deleteItem('goals','${g.id}')">Delete</button></div></div>`).join(''):'<div class="panel empty">Your goals will appear here. Set one worth working towards.</div>'}
+function renderNotes(){$('notesGrid').innerHTML=data.notes.length?data.notes.map(n=>`<article class="note" onclick="openNote('${n.id}')"><h4>${esc(n.title)}</h4><p>${esc(n.body||'No content yet').slice(0,180)}</p><time>Updated ${n.updated||'today'} · Click to edit</time></article>`).join(''):'<div class="panel empty">No notes yet. Save ideas, revision points and reminders here.</div>'}
+function renderAll(){let done=data.tasks.filter(t=>t.done).length,open=data.tasks.filter(t=>!t.done);$('completedStat').textContent=done;$('remainingStat').textContent=open.length;$('goalsStat').textContent=data.goals.filter(g=>g.current<g.target).length;$('notesStat').textContent=data.notes.length;let today=new Date().toISOString().slice(0,10),todayList=data.tasks.filter(t=>!t.done&&t.date===today);$('todayTasks').innerHTML=todayList.length?todayList.slice(0,5).map(t=>taskHTML(t,true)).join(''):'<div class="empty">No tasks due today. Add a priority or enjoy the breathing room.</div>';$('goalPreview').innerHTML=data.goals.length?data.goals.slice(0,3).map(g=>`<div class="goal"><div class="goalmeta"><strong>${esc(g.title)}</strong><span>${Math.round(g.current/g.target*100)}%</span></div><div class="progressbar"><span style="width:${Math.min(100,g.current/g.target*100)}%"></span></div></div>`).join(''):'<div class="empty">No goals yet. Add one to track your progress.</div>';renderTasks();renderGoals();renderNotes();renderPlanner()}
+let focusTotal=25*60,focusLeft=focusTotal,focusTimer=null;function updateFocus(){$('focusTime').textContent=String(Math.floor(focusLeft/60)).padStart(2,'0')+':'+String(focusLeft%60).padStart(2,'0');$('focusProgress').style.width=((focusTotal-focusLeft)/focusTotal*100)+'%'}
+function toggleFocus(){if(focusTimer){clearInterval(focusTimer);focusTimer=null;$('focusStart').textContent='Resume';return}$('focusStart').textContent='Pause';focusTimer=setInterval(()=>{focusLeft--;updateFocus();if(focusLeft<=0){clearInterval(focusTimer);focusTimer=null;$('focusStart').textContent='Start focus';$('focusLabel').textContent='SESSION COMPLETE — WELL DONE';toast('Focus session complete! Take a short break.')}},1000)}
+function resetFocus(){clearInterval(focusTimer);focusTimer=null;focusLeft=focusTotal;$('focusStart').textContent='Start focus';$('focusLabel').textContent='FOCUS SESSION · '+focusTotal/60+' MINUTES';updateFocus()}
+function setFocus(m){focusTotal=m*60;resetFocus()}
+let now=new Date();$('todayDate').textContent=now.toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'});$('greeting').textContent=(now.getHours()<12?'Good morning.':now.getHours()<18?'Good afternoon.':'Good evening.')+' Ready to level up?';$('dailyTip').textContent=['Break big assignments into small, finishable steps.','Try putting your phone away for one focused session.','Review your notes for five minutes after studying.','Plan tomorrow before you finish today.'][now.getDay()%4];
+if(location.hash&&$(location.hash.slice(1)))go(location.hash.slice(1));renderAll();updateFocus();
+if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+
+// ── NEXORA AI SEARCH: RAG + read-only SQL + user-supplied AI endpoint ──
+// No AI model is bundled. Connect this page to an Ollama-compatible API URL.
+const NEXORA_AI = (() => {
+  let base = "";
+  let SQL = null;
+  const MODEL = "qwen3:8b"; // Change this to the model name running on your own server.
+  const $ai = id => document.getElementById(id);
+
+  function setStatus(message, kind="") {
+    const el = $ai("aiStatus");
+    el.textContent = message;
+    el.className = "ai-status" + (kind ? " " + kind : "");
+  }
+  function cleanBase(value) { return String(value || "").trim().replace(/\/+$/, ""); }
+
+  async function connect(value) {
+    const url = cleanBase(value);
+    if (!/^https?:\/\//i.test(url)) throw new Error("Enter a valid server URL beginning with https:// or http://.");
+    base = url;
+    const response = await fetch(base + "/api/tags");
+    if (!response.ok) throw new Error("Server check failed (HTTP " + response.status + ").");
+    const payload = await response.json();
+    try { localStorage.setItem("nexora_ai_url", url); } catch(e) {}
+    setStatus("Connected · " + ((payload.models || []).length ? (payload.models.length + " model(s) detected") : "server is reachable"), "good");
+    return payload;
+  }
+
+  async function chat(prompt, system) {
+    if (!base) throw new Error("Connect your AI server first.");
+    const response = await fetch(base + "/api/chat", {
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({
+        model:MODEL, stream:false,
+        messages:[
+          {role:"system",content:system || "You are NEXORA, a helpful student workspace assistant. Answer using only the supplied workspace context. If the context does not contain the answer, say so."},
+          {role:"user",content:prompt}
+        ],
+        options:{temperature:0.2}
+      })
+    });
+    if (!response.ok) throw new Error("AI request failed (HTTP " + response.status + "). Check the URL and model name.");
+    const result = await response.json();
+    const answer = result.message && result.message.content ? result.message.content : result.response;
+    if (!answer) throw new Error("The server returned no answer. Check that your model supports the /api/chat endpoint.");
+    return answer;
+  }
+
+  function docsFromWorkspace() {
+    const docs = [];
+    (data.notes || []).forEach(n => docs.push({type:"Note",title:n.title,text:n.title + "\n" + (n.body || ""),id:n.id}));
+    (data.tasks || []).forEach(t => docs.push({type:"Task",title:t.title,text:[t.title,t.done?"Completed":"Incomplete",t.priority,t.date].filter(Boolean).join(" · "),id:t.id}));
+    (data.goals || []).forEach(g => docs.push({type:"Goal",title:g.title,text:[g.title,"Progress " + g.current + " of " + g.target].join(" · "),id:g.id}));
+    return docs;
+  }
+
+  // Lightweight local RAG ranking: token overlap + phrase bonus, using the user's own saved workspace.
+  function retrieve(question, limit=6) {
+    const terms = [...new Set((question.toLowerCase().match(/[a-z0-9]{2,}/g) || []))];
+    return docsFromWorkspace().map(doc => {
+      const hay = (doc.title + " " + doc.text).toLowerCase();
+      let score = terms.reduce((sum, term) => sum + (hay.includes(term) ? (doc.title.toLowerCase().includes(term) ? 3 : 1) : 0), 0);
+      if (question.trim().length > 3 && hay.includes(question.toLowerCase().trim())) score += 8;
+      return {...doc,score};
+    }).filter(x=>x.score>0).sort((a,b)=>b.score-a.score).slice(0,limit);
+  }
+
+  async function openSQL() {
+    if (SQL) return;
+    const config = await initSqlJs({locateFile:file=>"https://cdn.jsdelivr.net/npm/sql.js@1.10.3/dist/"+file});
+    SQL = new config.Database();
+  }
+  function sqlText(value) {
+    return String(value ?? "").replace(/'/g,"''");
+  }
+  async function queryWorkspace(question) {
+    await openSQL();
+    SQL.run("DROP TABLE IF EXISTS tasks");
+    SQL.run("DROP TABLE IF EXISTS notes");
+    SQL.run("DROP TABLE IF EXISTS goals");
+    SQL.run("CREATE TABLE tasks (id TEXT, title TEXT, due_date TEXT, priority TEXT, completed INTEGER)");
+    SQL.run("CREATE TABLE notes (id TEXT, title TEXT, content TEXT, updated TEXT)");
+    SQL.run("CREATE TABLE goals (id TEXT, title TEXT, current INTEGER, target INTEGER)");
+    (data.tasks||[]).forEach(t=>SQL.run("INSERT INTO tasks VALUES (?,?,?,?,?)",[t.id,t.title,t.date||"",t.priority||"medium",t.done?1:0]));
+    (data.notes||[]).forEach(n=>SQL.run("INSERT INTO notes VALUES (?,?,?,?)",[n.id,n.title,n.body||"",n.updated||""]));
+    (data.goals||[]).forEach(g=>SQL.run("INSERT INTO goals VALUES (?,?,?,?)",[g.id,g.title,Number(g.current)||0,Number(g.target)||0]));
+
+    const schema = "Tables: tasks(id,title,due_date,priority,completed); notes(id,title,content,updated); goals(id,title,current,target).";
+    const sqlPrompt = "Write one SQLite SELECT query to answer the user's question using this schema: "+schema+
+      " Only use SELECT. No markdown, no explanation, no semicolon. Maximum 30 rows. Use LIKE for text searches. Question: "+question;
+    let generated = await chat(sqlPrompt,"You are a careful SQLite query writer. Return only one safe SQLite SELECT statement. Never write INSERT, UPDATE, DELETE, DROP, ALTER, PRAGMA or multiple statements.");
+    let query = generated.replace(/```(?:sql)?/gi,"").replace(/```/g,"").trim().replace(/;\s*$/,"");
+    if (!/^select\b/i.test(query) || query.includes(";") || /\b(insert|update|delete|drop|alter|pragma|attach|detach|replace|create)\b/i.test(query)) {
+      throw new Error("The model did not return a safe single SELECT query. Try rephrasing your question.");
+    }
+    // SQLite query-only mode prevents accidental writes even if a malformed query slips through.
+    SQL.run("PRAGMA query_only = ON");
+    try {
+      const result = SQL.exec(query);
+      const rows = result.length ? result[0].values.slice(0,30) : [];
+      const cols = result.length ? result[0].columns : [];
+      return {query, table: rows.length ? [cols.join(" | "),...rows.map(r=>r.map(v=>String(v??"")).join(" | "))].join("\n") : "No SQL matches."};
+    } finally { SQL.run("PRAGMA query_only = OFF"); }
+  }
+
+  async function search(question) {
+    if (!base) throw new Error("Paste your AI server link and press Connect first.");
+    const [retrieved, sql] = await Promise.all([Promise.resolve(retrieve(question)), queryWorkspace(question)]);
+    const ragText = retrieved.length ? retrieved.map((d,i)=>`[${i+1}] ${d.type}: ${d.title}\n${d.text}`).join("\n\n") : "No matching notes, tasks or goals were retrieved.";
+    $ai("ragResults").innerHTML = retrieved.length ? retrieved.map(d=>`<div class="ai-result"><b>${escapeHTML(d.type)} · ${escapeHTML(d.title)}</b><p>${escapeHTML(d.text.slice(0,260))}</p></div>`).join("") : '<div class="ai-empty">No matching saved content was found. Try different keywords.</div>';
+    $ai("sqlResult").textContent = sql.query + "\n\n" + sql.table;
+    const prompt = `User question:\n${question}\n\nSQL results from the user's workspace:\n${sql.table}\n\nRAG-retrieved workspace context:\n${ragText}\n\nAnswer clearly and concisely. Use only this context. Mention when the workspace does not contain enough information.`;
+    return await chat(prompt,"You are NEXORA, a student productivity assistant. Combine structured SQL results and retrieved notes as context. Do not invent tasks, dates, notes or goals. If sources disagree, state that clearly.");
+  }
+
+  return {connect,search};
+})();
+
+(function initNexoraAI(){
+  const urlInput = document.getElementById("aiUrl");
+  const askBtn = document.getElementById("aiAsk");
+  if (!urlInput || !askBtn) return;
+  try { urlInput.value = localStorage.getItem("nexora_ai_url") || ""; } catch(e) {}
+  document.getElementById("aiConnect").onclick = async () => {
+    const button = document.getElementById("aiConnect");
+    button.disabled = true; button.textContent = "Connecting…";
+    try { await NEXORA_AI.connect(urlInput.value); toast("AI server connected"); }
+    catch(error) { document.getElementById("aiStatus").textContent = error.message; document.getElementById("aiStatus").className="ai-status bad"; }
+    finally { button.disabled=false; button.textContent="Connect"; }
+  };
+  async function runSearch(){
+    const question = document.getElementById("aiQuestion").value.trim();
+    if(!question){toast("Type a question first");return;}
+    const button = askBtn, answer=document.getElementById("aiAnswer"), timing=document.getElementById("aiTiming");
+    button.disabled=true;button.textContent="Searching…";answer.textContent="Retrieving workspace context and asking your connected AI…";
+    timing.textContent="Working";
+    const started=performance.now();
+    try { answer.textContent=await NEXORA_AI.search(question);timing.textContent="Completed in "+((performance.now()-started)/1000).toFixed(1)+"s"; }
+    catch(error){answer.textContent=error.message;timing.textContent="Search failed";}
+    finally{button.disabled=false;button.textContent="✧ Search with AI";}
+  }
+  askBtn.onclick=runSearch;
+  document.getElementById("aiQuestion").addEventListener("keydown",e=>{if(e.key==="Enter"&&(e.ctrlKey||e.metaKey))runSearch()});
+  document.getElementById("aiClear").onclick=()=>{document.getElementById("aiQuestion").value="";document.getElementById("aiAnswer").textContent="Your answer will appear here.";document.getElementById("aiTiming").textContent="Waiting for a question";document.getElementById("ragResults").textContent="Relevant notes, tasks and goals will be shown here.";document.getElementById("sqlResult").textContent="No query yet."};
+})();
+
+</script>
+</body></html>
